@@ -55,8 +55,6 @@ Renovate keeps these pins and the GitHub Actions pins current, as configured in 
 Major updates, updates to `RequiredModules` and updates to code the required checks don't run stay open for review.
 Renovate merges the other updates once the required checks pass, and leaves them open when a check fails.
 
-Use `Tools/update.dependencies.ps1` to refresh pinned dependency versions in `Tools/build.requirements.psd1` and `AtlassianPS.Standards.psd1`. Updates stay within the currently pinned major version by default; use `Update-AtlassianPSDependencyReference -AllowMajorVersionUpgrade` for an intentional major upgrade. Lookup errors fail fast unless an explicit non-blocking/manual run uses `-AllowLookupFailure`. Set `GITHUB_TOKEN` to authenticate GitHub API requests when resolving Standards workflow commits in automation.
-
 ## Build, Lint, Test
 
 The shared test orchestration targets Pester 6.2 on Windows PowerShell 5.1 and PowerShell 7.4 or newer.

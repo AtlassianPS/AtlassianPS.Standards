@@ -6,7 +6,9 @@ BeforeAll {
     $buildRequirementsPath = Join-Path -Path $projectRoot -ChildPath 'Tools/build.requirements.psd1'
 
     $script:manifestData = Import-PowerShellDataFile -Path $manifestPath
-    $buildRequirements = @(Import-PowerShellDataFile -Path $buildRequirementsPath)
+    # Import-PowerShellDataFile returns only the first entry of a data file that holds an array.
+    $buildRequirementsAst = [System.Management.Automation.Language.Parser]::ParseFile($buildRequirementsPath, [ref]$null, [ref]$null)
+    $buildRequirements = @($buildRequirementsAst.EndBlock.Statements[0].PipelineElements[0].Expression.SafeGetValue())
     $manifestRequirements = @($script:manifestData.RequiredModules)
 
     $script:manifestRequirementNames = @(
@@ -19,6 +21,8 @@ BeforeAll {
             [string]$requirement.ModuleName
         }
     )
+    $script:pesterVersion = [Version]($buildRequirements | Where-Object { $_.ModuleName -eq 'Pester' }).RequiredVersion
+    $script:testScripts = @(Get-ChildItem -Path (Join-Path -Path $projectRoot -ChildPath 'Tests') -Filter '*.ps1' -Recurse)
     $script:publicFunctionNames = @(
         Get-ChildItem -Path (Join-Path -Path $projectRoot -ChildPath 'AtlassianPS.Standards/Public/*.ps1') -ErrorAction SilentlyContinue
     ).BaseName
@@ -50,6 +54,20 @@ Describe 'Dependency declarations' -Tag 'Lint' {
 
     It 'keeps InvokeBuild in build requirements' {
         $script:buildRequirementNames | Should -Contain 'InvokeBuild'
+    }
+
+    It 'requires the pinned Pester version up to the end of its major version in every test script' {
+        $requirements = @(
+            $script:testScripts |
+                Select-String -Pattern 'ModuleName\s*=\s*[''"]Pester[''"]\s*;\s*ModuleVersion\s*=\s*[''"](?<minimum>[^''"]+)[''"]\s*;\s*MaximumVersion\s*=\s*[''"](?<maximum>[^''"]+)[''"]'
+        )
+
+        $requirements.Count | Should -BeGreaterThan 0
+        foreach ($requirement in $requirements) {
+            $groups = $requirement.Matches[0].Groups
+            "$($requirement.Path): $($groups['minimum'].Value) - $($groups['maximum'].Value)" |
+                Should -Be "$($requirement.Path): $script:pesterVersion - $($script:pesterVersion.Major).999"
+        }
     }
 
     It 'does not export functions implemented under Private' {
