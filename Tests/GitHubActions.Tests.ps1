@@ -627,6 +627,56 @@ Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
         $output | Should -Match 'changelog_type=fixed'
     }
 
+    It 'validate-release-intent passes when the token cannot remove an outdated comment' {
+        # A pull request from a fork gets a read-only token.
+        function gh {
+            $arguments = [String[]]$args
+            $route = @($arguments | Where-Object { $_ -like 'repos/*' } | Select-Object -First 1)
+
+            if ($arguments -contains 'DELETE') {
+                $global:LASTEXITCODE = 1
+                return
+            }
+
+            if ($route -like 'repos/*/issues/*/labels') {
+                'release:none'
+                return
+            }
+
+            if ($route -like 'repos/*/pulls/*/files') {
+                return
+            }
+
+            if ($route -like 'repos/*/issues/*/comments') {
+                '123'
+                return
+            }
+
+            throw "Unexpected gh invocation: $($arguments -join ' ')"
+        }
+
+        $previousPrNumber = $env:PR_NUMBER
+        $previousRepository = $env:GITHUB_REPOSITORY
+        $previousChangelogDirectory = $env:CHANGELOG_DIRECTORY
+        $previousOutput = $env:GITHUB_OUTPUT
+        try {
+            $env:PR_NUMBER = '42'
+            $env:GITHUB_REPOSITORY = 'AtlassianPS/AtlassianPS.Standards'
+            $env:CHANGELOG_DIRECTORY = '.changelog'
+            $env:GITHUB_OUTPUT = Join-Path -Path $TestDrive -ChildPath 'github-output.txt'
+
+            & $script:validateReleaseIntentScriptPath 3>$null
+        }
+        finally {
+            $env:PR_NUMBER = $previousPrNumber
+            $env:GITHUB_REPOSITORY = $previousRepository
+            $env:CHANGELOG_DIRECTORY = $previousChangelogDirectory
+            $env:GITHUB_OUTPUT = $previousOutput
+        }
+
+        $LASTEXITCODE | Should -Be 0
+    }
+
     It 'validate-release-intent rejects <CaseName>' -TestCases @(
         @{
             CaseName        = 'missing release label'
