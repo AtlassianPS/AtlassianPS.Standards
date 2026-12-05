@@ -85,8 +85,10 @@ For an uncommon coordinated release, maintain the combined notes directly under 
 automatic release disabled while the held pull requests merge, and manually dispatch the final impact.
 Do not manufacture extra patch releases solely to distribute workflow-pin or housekeeping changes.
 
-Use `pull_request_target` only to inspect labels, changed-file metadata, and trusted base-branch action
-code. Never check out or execute contributor code in that workflow.
+Release-intent workflows run on `pull_request` because they need no secrets: they only read labels and
+changed-file metadata and maintain the sticky comment.
+On a pull request from a fork the token is read-only, so the workflow reports problems in the run log
+instead of the comment.
 Because title and body edits cannot change the validated inputs, release-intent workflows do not
 subscribe to the `edited` activity type.
 
