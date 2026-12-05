@@ -59,10 +59,15 @@ if ($isValid) {
     if ($existingCommentId) {
         $commentRoute = 'repos/{0}/issues/comments/{1}' -f $env:GITHUB_REPOSITORY, $existingCommentId
         gh api --method DELETE $commentRoute | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            # A pull request from a fork gets a read-only token. Exit with 0 below, because the
+            # Actions pwsh shell would otherwise fail the valid check with this exit code.
+            Write-Warning "Could not remove the outdated release intent comment $existingCommentId."
+        }
     }
 
     Write-Host "Release intent is valid: release:$($intentState.ReleaseImpact) changelog:$($intentState.ChangelogType)"
-    return
+    exit 0
 }
 
 $messageLines = @(
