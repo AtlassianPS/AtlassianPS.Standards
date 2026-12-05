@@ -43,13 +43,6 @@ Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
         @($references | ForEach-Object { $_.Groups['version'].Value } | Sort-Object -Unique).Count | Should -Be 1
     }
 
-    It 'groups GitHub Actions dependency updates into one pull request' {
-        $dependabotPath = Join-Path -Path $script:projectRoot -ChildPath '.github/dependabot.yml'
-        $content = Get-Content -LiteralPath $dependabotPath -Raw
-
-        $content | Should -Match '(?ms)groups:\s+github-actions:\s+patterns:\s+- "\*"'
-    }
-
     It 'plan-merged-release computes the next tag and generated fragment for a merged PR' {
         function gh {
             $arguments = [String[]]$args

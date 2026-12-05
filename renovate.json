@@ -1,0 +1,28 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>lipkau/gh-tools//renovate/default"],
+  "automergeStrategy": "squash",
+  "packageRules": [
+    {
+      "description": "Every dependency here builds, tests or releases the module, so an update rides with the next release instead of making one. The Release Intent check requires exactly one release label",
+      "matchPackageNames": ["*"],
+      "addLabels": ["release:none"]
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "PowerShell Gallery modules pinned in the build requirements and the module manifest. The Gallery serves a NuGet v2 feed, but NuGet versioning reads a bare version as a minimum, so it would never propose an update. RequiredVersion is exact, and loose versioning also accepts four-part module versions",
+      "managerFilePatterns": [
+        "/^Tools/build\\.requirements\\.psd1$/",
+        "/^AtlassianPS\\.Standards/AtlassianPS\\.Standards\\.psd1$/"
+      ],
+      "matchStrings": [
+        "ModuleName\\s*=\\s*['\"](?<depName>[^'\"]+)['\"]\\s*;\\s*RequiredVersion\\s*=\\s*['\"](?<currentValue>[^'\"]+)['\"]"
+      ],
+      "datasourceTemplate": "nuget",
+      "registryUrlTemplate": "https://www.powershellgallery.com/api/v2/",
+      "versioningTemplate": "loose"
+    }
+  ]
+}
