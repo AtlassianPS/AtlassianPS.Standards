@@ -1,20 +1,44 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>AtlassianPS/.github:renovate-config"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The lowest Pester release the test commands accept. The commands accept every later release of that major version",
+      "managerFilePatterns": ["/^AtlassianPS\\.Standards/AtlassianPS\\.Standards\\.psm1$/"],
+      "matchStrings": [
+        "\\$script:MinimumPesterVersion\\s*=\\s*\\[Version\\]'(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "Pester",
+      "depTypeTemplate": "build",
+      "datasourceTemplate": "nuget",
+      "registryUrlTemplate": "https://www.powershellgallery.com/api/v2/",
+      "versioningTemplate": "loose"
+    }
+  ],
   "packageRules": [
     {
-      "description": "Pull request CI runs released copies of the composite actions, Release Intent runs from the default branch, and the release workflow runs only when a release is made, so green checks say nothing about updates to them",
-      "matchFileNames": [
-        ".github/workflows/module_release.yml",
-        ".github/workflows/release_intent.yml",
-        ".github/actions/**"
-      ],
+      "description": "Pull request CI runs released copies of the composite actions, and the release workflow runs only when a release is made, so green checks say nothing about updates to them",
+      "matchFileNames": [".github/workflows/module_release.yml", ".github/actions/**"],
       "automerge": false
     },
     {
       "description": "Steps that this repository's CI skips: actionlint runs only for the jiraps build profile, and the self-references in module_ci.yml move together with build-release-notes, which runs only in a release",
       "matchPackageNames": ["AtlassianPS/AtlassianPS.Standards", "rhysd/actionlint"],
       "automerge": false
+    },
+    {
+      "description": "Raising the commands' minimum within a major would force every repository that uses them onto the newer release, so it moves only with a major update",
+      "matchFileNames": ["AtlassianPS.Standards/AtlassianPS.Standards.psm1"],
+      "matchPackageNames": ["Pester"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "enabled": false
+    },
+    {
+      "description": "A Pester major update changes which Pester the repositories that use these commands must install, so it carries no release label and Release Intent asks the maintainer for one",
+      "matchPackageNames": ["Pester"],
+      "matchUpdateTypes": ["major"],
+      "labels": ["dependencies"]
     }
   ]
 }
