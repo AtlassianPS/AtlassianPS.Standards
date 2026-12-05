@@ -52,8 +52,6 @@ Release flow guidance lives in [`docs/ReleaseBlueprint.md`](docs/ReleaseBlueprin
 `setup.ps1` installs the union of runtime dependencies from `AtlassianPS.Standards.psd1` (`RequiredModules`) and build-only dependencies from `Tools/build.requirements.psd1`.
 
 Renovate keeps these pins and the GitHub Actions pins current, as configured in `renovate.json`.
-Major updates of PowerShell modules, updates to `RequiredModules` and updates to code the required checks don't run stay open for review.
-Renovate merges the other updates once the required checks pass, and leaves them open when a check fails.
 
 ## Build, Lint, Test
 
