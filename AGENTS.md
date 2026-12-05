@@ -73,6 +73,7 @@ Before finalizing, always run the full pipeline: `Invoke-Build -Task Lint, Build
 ## Repository Map
 
 - Module source: `AtlassianPS.Standards/Public/`, `AtlassianPS.Standards/Private/`
+- The build replaces `AtlassianPS.Standards.psm1` with the compiled functions; module-scope state survives only inside `#region Configuration` or `#region Dependencies`.
 - Build entrypoint: `AtlassianPS.Standards.build.ps1`
 - Tests: `Tests/`
 - Dependency bootstrap: `Tools/setup.ps1`
