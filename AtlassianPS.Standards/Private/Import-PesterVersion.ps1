@@ -3,10 +3,10 @@
     [OutputType([Version])]
     param(
         [Parameter()]
-        [Version]$MinimumVersion = [Version]'6.2.0',
+        [Version]$MinimumVersion = $script:MinimumPesterVersion,
 
         [Parameter()]
-        [Version]$MaximumVersion = [Version]'6.999'
+        [Version]$MaximumVersion = [Version]"$($script:MinimumPesterVersion.Major).999"
     )
 
     $pesterVersionToUse = Get-UsablePesterVersion -MinimumVersion $MinimumVersion -MaximumVersion $MaximumVersion

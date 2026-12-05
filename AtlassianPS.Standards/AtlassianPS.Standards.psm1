@@ -1,4 +1,10 @@
-﻿$privateFunctions = @(
+﻿#region Configuration
+# The lowest Pester release the test commands accept; they accept every later release of that major version.
+# Renovate raises it when it updates Pester to a new major version.
+$script:MinimumPesterVersion = [Version]'6.2.0'
+#endregion Configuration
+
+$privateFunctions = @(
     Get-ChildItem -Path (Join-Path -Path $PSScriptRoot -ChildPath 'Private/*.ps1') -ErrorAction SilentlyContinue |
         Sort-Object -Property Name
 )

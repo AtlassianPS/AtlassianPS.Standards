@@ -83,7 +83,7 @@ Describe 'Invoke-Lint' {
 
             {
                 Invoke-Lint -ProjectPath $ProjectPath -ModulePath $ModulePath -BuildScriptPath $BuildScriptPath -AnalyzerSettingsPath $SettingsPath -MinimumPesterVersion ([Version]'99.0.0')
-            } | Should -Throw -ExpectedMessage "Pester version between 99.0.0 and 6.999 is required*"
+            } | Should -Throw -ExpectedMessage "Pester version between 99.0.0 and $($script:MinimumPesterVersion.Major).999 is required*"
         }
     }
 

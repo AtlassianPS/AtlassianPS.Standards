@@ -12,17 +12,17 @@
         [String]$PesterVerbosity = 'Normal',
 
         [Parameter()]
-        [Version]$MinimumPesterVersion = [Version]'6.2.0',
+        [Version]$MinimumPesterVersion = $script:MinimumPesterVersion,
 
         [Parameter()]
-        [Version]$MaximumPesterVersion = [Version]'6.999'
+        [Version]$MaximumPesterVersion = [Version]"$($script:MinimumPesterVersion.Major).999"
     )
 
     $pesterVersion = Import-PesterVersion `
         -MinimumVersion $MinimumPesterVersion `
         -MaximumVersion $MaximumPesterVersion
     if (-not $pesterVersion) {
-        $pesterVersion = [Version]'6.2.0'
+        $pesterVersion = $script:MinimumPesterVersion
     }
 
     if ($pesterVersion.Major -ge 5) {

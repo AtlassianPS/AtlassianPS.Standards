@@ -26,7 +26,7 @@
         [String]$PesterVerbosity = 'Normal',
 
         [Parameter()]
-        [Version]$MinimumPesterVersion = [Version]'6.2.0',
+        [Version]$MinimumPesterVersion = $script:MinimumPesterVersion,
 
         [Parameter()]
         [ValidateSet('Error', 'Warning', 'Information', 'ParseError')]
@@ -39,7 +39,7 @@
         [Switch]$SkipScriptAnalyzer,
 
         [Parameter()]
-        [Version]$MaximumPesterVersion = [Version]'6.999'
+        [Version]$MaximumPesterVersion = [Version]"$($script:MinimumPesterVersion.Major).999"
     )
 
     if (-not $ProjectPath) {

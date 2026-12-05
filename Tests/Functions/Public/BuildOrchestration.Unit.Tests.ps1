@@ -12,10 +12,11 @@ Describe 'Invoke-ModuleTests' {
             Mock -CommandName Get-Module -MockWith { $null } -ParameterFilter { $Name -eq 'Pester' }
             Mock -CommandName Import-Module -MockWith {}
 
-            $null = Import-PesterVersion -MinimumVersion ([Version]'6.2.0')
+            $null = Import-PesterVersion
 
             Should -Invoke -CommandName Get-UsablePesterVersion -Times 1 -Exactly -ParameterFilter {
-                $MinimumVersion -eq [Version]'6.2.0' -and $MaximumVersion -eq [Version]'6.999'
+                $MinimumVersion -eq $script:MinimumPesterVersion -and
+                $MaximumVersion -eq [Version]"$($script:MinimumPesterVersion.Major).999"
             }
 
             Should -Invoke -CommandName Import-Module -Times 1 -Exactly -ParameterFilter {
@@ -54,7 +55,8 @@ Describe 'Invoke-ModuleTests' {
                 -ExcludePath @('Tests/Integration')
 
             Should -Invoke -CommandName Import-PesterVersion -Times 1 -Exactly -ParameterFilter {
-                $MinimumVersion -eq [Version]'6.2.0' -and $MaximumVersion -eq [Version]'6.999'
+                $MinimumVersion -eq $script:MinimumPesterVersion -and
+                $MaximumVersion -eq [Version]"$($script:MinimumPesterVersion.Major).999"
             }
 
             $script:capturedPesterConfig.Filter.Tag | Should -Contain 'Integration'
