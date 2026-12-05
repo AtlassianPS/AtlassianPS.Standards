@@ -3,8 +3,13 @@
   "extends": ["github>AtlassianPS/.github:renovate-config"],
   "packageRules": [
     {
-      "description": "The release workflow runs only when a release is made, so green pull request checks say nothing about its updates",
-      "matchFileNames": [".github/workflows/module_release.yml"],
+      "description": "Pull request CI runs released copies of the composite actions, and the release workflow runs only when a release is made, so green checks say nothing about updates to them",
+      "matchFileNames": [".github/workflows/module_release.yml", ".github/actions/**"],
+      "automerge": false
+    },
+    {
+      "description": "The self-references in module_ci.yml move together, and build-release-notes among them runs only in a release",
+      "matchPackageNames": ["AtlassianPS/AtlassianPS.Standards"],
       "automerge": false
     }
   ]

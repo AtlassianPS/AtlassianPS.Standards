@@ -52,8 +52,8 @@ Release flow guidance lives in [`docs/ReleaseBlueprint.md`](docs/ReleaseBlueprin
 `setup.ps1` installs the union of runtime dependencies from `AtlassianPS.Standards.psd1` (`RequiredModules`) and build-only dependencies from `Tools/build.requirements.psd1`.
 
 Renovate keeps these pins and the GitHub Actions pins current, as configured in `renovate.json`.
-It merges an update once CI passes, except updates to `RequiredModules` or to the release workflow, which stay open for review.
-An update whose checks fail also stays open.
+It merges an update once the required checks pass.
+Updates to `RequiredModules`, to code those checks don't run, or whose checks fail stay open for review.
 
 Use `Tools/update.dependencies.ps1` to refresh pinned dependency versions in `Tools/build.requirements.psd1` and `AtlassianPS.Standards.psd1`. Updates stay within the currently pinned major version by default; use `Update-AtlassianPSDependencyReference -AllowMajorVersionUpgrade` for an intentional major upgrade. Lookup errors fail fast unless an explicit non-blocking/manual run uses `-AllowLookupFailure`. Set `GITHUB_TOKEN` to authenticate GitHub API requests when resolving Standards workflow commits in automation.
 
