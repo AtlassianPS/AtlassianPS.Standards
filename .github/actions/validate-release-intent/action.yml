@@ -1,5 +1,5 @@
 name: Validate Release Intent
-description: Validate PR release and changelog labels without checking out untrusted pull request code.
+description: Validate PR release and changelog labels from the pull request's metadata.
 inputs:
   github-token:
     description: Token used to read PR metadata and maintain the sticky release-intent comment.

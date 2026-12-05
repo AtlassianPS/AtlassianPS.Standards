@@ -1,5 +1,5 @@
 ﻿if (-not $env:PR_NUMBER) {
-    throw 'validate-release-intent requires a pull request number. Run it from pull_request_target or pass pr-number.'
+    throw 'validate-release-intent requires a pull request number. Run it from pull_request or pass pr-number.'
 }
 
 . (Join-Path -Path $PSScriptRoot -ChildPath '../_shared/release-intent-core.ps1')
@@ -59,10 +59,15 @@ if ($isValid) {
     if ($existingCommentId) {
         $commentRoute = 'repos/{0}/issues/comments/{1}' -f $env:GITHUB_REPOSITORY, $existingCommentId
         gh api --method DELETE $commentRoute | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            # A pull request from a fork gets a read-only token. Exit with 0 below, because the
+            # Actions pwsh shell would otherwise fail the valid check with this exit code.
+            Write-Warning "Could not remove the outdated release intent comment $existingCommentId."
+        }
     }
 
     Write-Host "Release intent is valid: release:$($intentState.ReleaseImpact) changelog:$($intentState.ChangelogType)"
-    return
+    exit 0
 }
 
 $messageLines = @(
