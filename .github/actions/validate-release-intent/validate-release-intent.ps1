@@ -1,5 +1,5 @@
 ﻿if (-not $env:PR_NUMBER) {
-    throw 'validate-release-intent requires a pull request number. Run it from pull_request_target or pass pr-number.'
+    throw 'validate-release-intent requires a pull request number. Run it from pull_request or pass pr-number.'
 }
 
 . (Join-Path -Path $PSScriptRoot -ChildPath '../_shared/release-intent-core.ps1')
