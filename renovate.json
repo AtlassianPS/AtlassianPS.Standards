@@ -18,16 +18,6 @@
   ],
   "packageRules": [
     {
-      "description": "Pull request CI runs released copies of the composite actions, and the release workflow runs only when a release is made, so green checks say nothing about updates to them",
-      "matchFileNames": [".github/workflows/module_release.yml", ".github/actions/**"],
-      "automerge": false
-    },
-    {
-      "description": "Steps that this repository's CI skips: actionlint runs only for the jiraps build profile, and the self-references in module_ci.yml move together with build-release-notes, which runs only in a release",
-      "matchPackageNames": ["AtlassianPS/AtlassianPS.Standards", "rhysd/actionlint"],
-      "automerge": false
-    },
-    {
       "description": "Raising the commands' minimum within a major would force every repository that uses them onto the newer release, so it moves only with a major update",
       "matchFileNames": ["AtlassianPS.Standards/AtlassianPS.Standards.psm1"],
       "matchPackageNames": ["Pester"],
