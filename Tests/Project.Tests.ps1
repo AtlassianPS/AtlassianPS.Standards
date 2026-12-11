@@ -28,6 +28,7 @@ Describe 'Project validation' {
             'Set-AtlassianPSModuleManifestVersion'
             'Sync-AtlassianPSScriptAnalyzerSettings'
             'Test-AtlassianPSModulePackage'
+            'Update-AtlassianPSDependencyReference'
             'Update-AtlassianPSExternalHelp'
             'Update-AtlassianPSModuleManifestExports'
             'Write-AtlassianPSBuildInfo'

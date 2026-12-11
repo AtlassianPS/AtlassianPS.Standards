@@ -12,7 +12,7 @@ Exported helpers cover:
 - Pester orchestration (`Invoke-ModuleTests`)
 - test bootstrap helpers (`Resolve-ProjectRoot`, `Resolve-ModuleSource`, `Initialize-ModuleTestEnvironment`)
 - integration-test helpers (`Import-DotEnvFile`)
-- dependency bootstrap (`Install-DependencyRequirement`)
+- dependency bootstrap and maintenance (`Install-DependencyRequirement`, `Update-DependencyReference`)
 
 ## Usage
 

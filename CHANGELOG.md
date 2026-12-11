@@ -2,10 +2,6 @@
 
 ## Unreleased
 
-### Removed
-
-- `Update-DependencyReference`: Renovate keeps the pins in `Tools/build.requirements.psd1` and module manifests current.
-
 ## v0.5.0 - 2026-11-21
 
 ### Added
