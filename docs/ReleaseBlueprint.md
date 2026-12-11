@@ -235,7 +235,7 @@ Workflows mint short-lived installation tokens with a SHA-pinned `actions/create
 they do not store installation tokens or use personal access tokens for routine release writes.
 
 Require a pull request and GitHub Actions checks on the default branch. Module repositories require
-`CI Result` and `Release Intent`; the `.github` controller requires `test` from its `CI` workflow;
+`CI Result` and `Release Intent`; the `.github` repository requires `test` from its `CI` workflow;
 the website requires `build`. Bind these checks to the GitHub Actions App. Keep checks non-strict,
 block branch deletion and force pushes, and configure no administrator bypass. The maintainer
 reviews the diff and check results before merging. Zero approvals are required, so independent
@@ -243,7 +243,7 @@ approval, CODEOWNERS review, review-thread resolution and signed commits are opt
 
 Only the release App has an always-bypass on module default-branch rulesets, because preparation
 pushes release metadata directly. This bypass applies to the whole ruleset; trusted release
-workflows constrain its intended use. The dependency-update App has no bypass. Emergency human
+workflows constrain its intended use. Emergency human
 recovery requires a documented temporary ruleset edit and restoration of the approved settings.
 
 Protect `refs/tags/v*` with an App-only creation ruleset and a separate update/deletion ruleset

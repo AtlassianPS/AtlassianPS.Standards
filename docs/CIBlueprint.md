@@ -53,7 +53,7 @@ Keep the caller-side result job named `CI Result` so existing branch protection 
 | `module-manifest-path` | empty | Load Standards from source while the Standards repository tests itself. |
 
 Callers with a smoke profile must use `secrets: inherit` so the workflow can read the organization Cloud test secret.
-Fork and Dependabot pull requests skip smoke tests.
+Fork pull requests skip smoke tests.
 
 Profiles are a bounded migration tool, not an extension point for product behavior.
 Prefer converging repositories on the standard `Lint`, `Build`, `Test`, `SetVersion`, and
