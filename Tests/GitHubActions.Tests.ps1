@@ -1,5 +1,38 @@
 ﻿#requires -modules @{ ModuleName = "Pester"; ModuleVersion = "6.3.0"; MaximumVersion = "6.999" }
 
+Describe 'Standards actions in module CI' -Tag 'Unit' {
+    BeforeAll {
+        . "$PSScriptRoot/Helpers/TestTools.ps1"
+        $script:projectRoot = Resolve-ProjectRoot
+    }
+
+    It 'runs Standards actions from the workflow commit instead of a pinned release' {
+        $workflowRoot = Join-Path -Path $script:projectRoot -ChildPath '.github/workflows'
+        foreach ($workflow in Get-ChildItem -LiteralPath $workflowRoot -Filter '*.yml') {
+            $content = Get-Content -LiteralPath $workflow.FullName -Raw
+
+            $content | Should -Not -Match 'AtlassianPS/AtlassianPS\.Standards/[^\s@]+@' -Because $workflow.Name
+        }
+    }
+
+    It 'checks out only Standards action folders that repository lint and tests do not scan' {
+        $content = Get-Content -LiteralPath (Join-Path -Path $script:projectRoot -ChildPath '.github/workflows/module_ci.yml') -Raw
+        $checkout = [Regex]::Match($content, '(?ms)path: \.ci-workflow\r?\n\s+sparse-checkout: \|\r?\n(?<folders>.*?)\r?\n\s+sparse-checkout-cone-mode: false')
+        $folders = @($checkout.Groups['folders'].Value -split '\r?\n' | ForEach-Object { $_.Trim() })
+
+        [Regex]::Matches($content, 'path: \.ci-workflow').Count | Should -Be 1 -Because 'the jobs share one checkout step'
+        $checkout.Success | Should -BeTrue
+        foreach ($folder in $folders) {
+            $folderPath = Join-Path -Path $script:projectRoot -ChildPath $folder
+            $scannedFiles = Get-ChildItem -LiteralPath $folderPath -Recurse -File -Force |
+                Where-Object { $_.Extension -in '.ps1', '.psm1', '.psd1', '.md' }
+
+            Test-Path -LiteralPath (Join-Path -Path $folderPath -ChildPath 'action.yml') | Should -BeTrue -Because $folder
+            $scannedFiles | Should -BeNullOrEmpty -Because "$folder lands in the caller's workspace"
+        }
+    }
+}
+
 Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
     BeforeAll {
         . "$PSScriptRoot/Helpers/TestTools.ps1"
@@ -22,36 +55,6 @@ Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
                 }
                 $reference | Should -Match '@[0-9a-f]{40}$' -Because $workflow.Name
             }
-        }
-    }
-
-    It 'runs Standards actions from the workflow commit instead of a pinned release' {
-        $workflowRoot = Join-Path -Path $script:projectRoot -ChildPath '.github/workflows'
-        foreach ($workflow in Get-ChildItem -LiteralPath $workflowRoot -Filter '*.yml') {
-            $content = Get-Content -LiteralPath $workflow.FullName -Raw
-
-            $content | Should -Not -Match 'AtlassianPS/AtlassianPS\.Standards/[^\s@]+@' -Because $workflow.Name
-        }
-    }
-
-    It 'checks out only Standards action folders that repository lint and tests do not scan' {
-        $content = Get-Content -LiteralPath (Join-Path -Path $script:projectRoot -ChildPath '.github/workflows/module_ci.yml') -Raw
-        $checkouts = [Regex]::Matches($content, '(?ms)path: \.ci-workflow\r?\n\s+sparse-checkout: (?<folders>.*?)\r?\n\s+sparse-checkout-cone-mode: false')
-        $folders = @(
-            $checkouts |
-                ForEach-Object { $_.Groups['folders'].Value -split '\s+' } |
-                Where-Object { $_ -and $_ -ne '|' } |
-                Sort-Object -Unique
-        )
-
-        $checkouts.Count | Should -Be ([Regex]::Matches($content, 'path: \.ci-workflow').Count)
-        $folders.Count | Should -BeGreaterThan 0
-        foreach ($folder in $folders) {
-            $folderPath = Join-Path -Path $script:projectRoot -ChildPath $folder
-
-            Test-Path -LiteralPath (Join-Path -Path $folderPath -ChildPath 'action.yml') | Should -BeTrue -Because $folder
-            Get-ChildItem -LiteralPath $folderPath -Recurse -File -Force -Include '*.ps1', '*.psm1', '*.psd1', '*.md' |
-                Should -BeNullOrEmpty -Because "$folder lands in the caller's workspace"
         }
     }
 

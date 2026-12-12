@@ -128,7 +128,9 @@ jobs:
         uses: rhysd/actionlint@914e7df21a07ef503a81201c76d2b11c789d3fca # v1.7.12
 
       # Only the action folders: repository lint and tests scan every PowerShell and Markdown file in the workspace.
-      - name: Checkout Standards actions
+      # The test jobs reuse this step through the anchor.
+      - &checkout-standards-actions
+        name: Checkout Standards actions
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
@@ -265,17 +267,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source-commit }}
-
-      - name: Checkout Standards actions
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ job.workflow_sha }}
-          path: .ci-workflow
-          sparse-checkout: .github/actions/setup-powershell/
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
+      - *checkout-standards-actions
       - uses: ./.ci-workflow/.github/actions/setup-powershell
         with:
           ps-version: "5"
@@ -339,17 +331,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source-commit }}
-
-      - name: Checkout Standards actions
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ job.workflow_sha }}
-          path: .ci-workflow
-          sparse-checkout: .github/actions/setup-powershell/
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
+      - *checkout-standards-actions
       - uses: ./.ci-workflow/.github/actions/setup-powershell
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -424,17 +406,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source-commit }}
-
-      - name: Checkout Standards actions
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ job.workflow_sha }}
-          path: .ci-workflow
-          sparse-checkout: .github/actions/setup-powershell/
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
+      - *checkout-standards-actions
       - uses: ./.ci-workflow/.github/actions/setup-powershell
 
       - name: Download final candidate for smoke tests
