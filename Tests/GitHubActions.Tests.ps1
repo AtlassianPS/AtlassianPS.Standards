@@ -33,6 +33,29 @@ Describe 'Standards actions in module CI' -Tag 'Unit' {
     }
 }
 
+Describe 'Website notification' -Tag 'Unit' {
+    BeforeAll {
+        . "$PSScriptRoot/Helpers/TestTools.ps1"
+        $script:projectRoot = Resolve-ProjectRoot
+    }
+
+    It 'leaves website updates to the website' {
+        $workflowRoot = Join-Path -Path $script:projectRoot -ChildPath '.github/workflows'
+        foreach ($workflow in Get-ChildItem -LiteralPath $workflowRoot -Filter '*.yml') {
+            $content = Get-Content -LiteralPath $workflow.FullName -Raw
+
+            $content | Should -Not -Match 'HOMEPAGE_PAT|repository-dispatch|inputs\.notify-homepage' -Because $workflow.Name
+        }
+    }
+
+    It 'still accepts the ignored notify-homepage input' {
+        # Callers that still pass the input keep validating until a later release removes it.
+        $content = Get-Content -LiteralPath (Join-Path -Path $script:projectRoot -ChildPath '.github/workflows/module_release.yml') -Raw
+
+        $content | Should -Match '(?m)^      notify-homepage:\r?\n.*\r?\n        required: false\r?\n        default: false\r?\n        type: boolean'
+    }
+}
+
 Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
     BeforeAll {
         . "$PSScriptRoot/Helpers/TestTools.ps1"
@@ -511,9 +534,6 @@ Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
         $publishWorkflow | Should -Match '\$PSNativeCommandUseErrorActionPreference = \$true'
         $publishWorkflow | Should -Match 'token: \$\{\{ steps\.release_app\.outputs\.token \}\}'
         $publishWorkflow | Should -Not -Match 'GITHUB_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}'
-        # The website deploys released modules on its own. The ignored input stays for one release so callers that still pass it keep validating.
-        $workflow | Should -Match '(?m)^      notify-homepage:\r?\n.*\r?\n        required: false\r?\n        default: false\r?\n        type: boolean'
-        $workflow | Should -Not -Match 'HOMEPAGE_PAT|repository-dispatch|inputs\.notify-homepage'
         $publishWorkflow | Should -Not -Match 'actions/checkout|setup-powershell|Invoke-Build|Compress-Archive|uses: \./\.release-workflow/'
         $workflow | Should -Not -Match 'recovery_tag|RECOVERY_TAG|No successful CI run was found for recovery commit'
 
