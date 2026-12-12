@@ -25,22 +25,13 @@ Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
         }
     }
 
-    It 'keeps released Standards action self-references on one version' {
-        $workflowPath = Join-Path -Path $script:projectRoot -ChildPath '.github/workflows/module_ci.yml'
-        $content = Get-Content -LiteralPath $workflowPath -Raw
-        $allReferences = [Regex]::Matches(
-            $content,
-            'AtlassianPS/AtlassianPS\.Standards/\.github/actions/[^@\s]+@[^\s#]+'
-        )
-        $references = [Regex]::Matches(
-            $content,
-            'AtlassianPS/AtlassianPS\.Standards/\.github/actions/[^@\s]+@(?<sha>[0-9a-f]{40})\s+#\s+(?<version>v\d+\.\d+\.\d+)'
-        )
+    It 'runs Standards actions from the workflow commit instead of a pinned release' {
+        $workflowRoot = Join-Path -Path $script:projectRoot -ChildPath '.github/workflows'
+        foreach ($workflow in Get-ChildItem -LiteralPath $workflowRoot -Filter '*.yml') {
+            $content = Get-Content -LiteralPath $workflow.FullName -Raw
 
-        $allReferences.Count | Should -BeGreaterThan 0
-        $references.Count | Should -Be $allReferences.Count
-        @($references | ForEach-Object { $_.Groups['sha'].Value } | Sort-Object -Unique).Count | Should -Be 1
-        @($references | ForEach-Object { $_.Groups['version'].Value } | Sort-Object -Unique).Count | Should -Be 1
+            $content | Should -Not -Match 'AtlassianPS/AtlassianPS\.Standards/[^\s@]+@' -Because $workflow.Name
+        }
     }
 
     It 'plan-merged-release computes the next tag and generated fragment for a merged PR' {

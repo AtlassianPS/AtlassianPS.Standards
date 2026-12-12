@@ -127,16 +127,15 @@ jobs:
         if: inputs.build-profile == 'jiraps'
         uses: rhysd/actionlint@914e7df21a07ef503a81201c76d2b11c789d3fca # v1.7.12
 
-      - uses: AtlassianPS/AtlassianPS.Standards/.github/actions/setup-powershell@7efc986344a4e8c4ffb108d5e3b69f45ef3857c4 # v0.5.0
-
-      - name: Checkout candidate implementation
-        if: inputs.planned-release-version != ''
+      - name: Checkout CI workflow implementation
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
-          path: .candidate-workflow
+          path: .ci-workflow
           persist-credentials: false
+
+      - uses: ./.ci-workflow/.github/actions/setup-powershell
 
       - name: Validate candidate context
         if: inputs.planned-release-version != ''
@@ -159,15 +158,14 @@ jobs:
       - name: Prepare candidate notes in the disposable CI checkout
         id: candidate_notes
         if: inputs.planned-release-version != ''
-        uses: ./.candidate-workflow/.github/actions/prepare-release-changelog
+        uses: ./.ci-workflow/.github/actions/prepare-release-changelog
         with:
           release-version: ${{ inputs.planned-release-version }}
 
       # Repository lint and style tests scan the whole workspace.
-      - name: Move candidate implementation out of the workspace
-        if: inputs.planned-release-version != ''
+      - name: Move CI workflow implementation out of the workspace
         shell: pwsh
-        run: Move-Item -LiteralPath ./.candidate-workflow -Destination "$env:RUNNER_TEMP/candidate-workflow"
+        run: Move-Item -LiteralPath ./.ci-workflow -Destination "$env:RUNNER_TEMP/ci-workflow"
 
       - name: Build module
         if: inputs.build-profile == 'standard'
@@ -180,6 +178,15 @@ jobs:
           Invoke-Build -Task Lint
           Invoke-Build -Task Clean, TestPublish
         shell: pwsh
+
+      # The runner reads the local setup action again for its cache post step, even after a failure.
+      - name: Restore CI workflow implementation
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath "$env:RUNNER_TEMP/ci-workflow") {
+            Move-Item -LiteralPath "$env:RUNNER_TEMP/ci-workflow" -Destination ./.ci-workflow
+          }
 
       - name: Resolve stable release build
         id: release
@@ -196,7 +203,7 @@ jobs:
 
       - name: Build release notes
         if: steps.release.outputs.tag != ''
-        uses: AtlassianPS/AtlassianPS.Standards/.github/actions/build-release-notes@7efc986344a4e8c4ffb108d5e3b69f45ef3857c4 # v0.5.0
+        uses: ./.ci-workflow/.github/actions/build-release-notes
         with:
           release-version: ${{ steps.release.outputs.tag }}
           module-path: ${{ inputs.module-manifest-path }}
@@ -218,7 +225,7 @@ jobs:
           SOURCE_COMMIT: ${{ inputs.source-commit || github.sha }}
           WORKFLOW_COMMIT: ${{ job.workflow_sha }}
         run: |
-          . "$env:RUNNER_TEMP/candidate-workflow/AtlassianPS.Standards/Public/Test-ModulePackage.ps1"
+          . ./.ci-workflow/AtlassianPS.Standards/Public/Test-ModulePackage.ps1
 
           Invoke-Build -Task SetVersion -VersionToPublish $env:RELEASE_VERSION
           Invoke-Build -Task Package
@@ -252,10 +259,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source-commit }}
-      - uses: AtlassianPS/AtlassianPS.Standards/.github/actions/setup-powershell@7efc986344a4e8c4ffb108d5e3b69f45ef3857c4 # v0.5.0
+
+      - name: Checkout CI workflow implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .ci-workflow
+          persist-credentials: false
+
+      - uses: ./.ci-workflow/.github/actions/setup-powershell
         with:
           ps-version: "5"
           skip-setup: "true"
+
+      # Repository tests scan the whole workspace.
+      - name: Move CI workflow implementation out of the workspace
+        shell: pwsh
+        run: Move-Item -LiteralPath ./.ci-workflow -Destination "$env:RUNNER_TEMP/ci-workflow"
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -277,19 +298,19 @@ jobs:
       - run: Invoke-Build -Task Test
         shell: powershell
 
-      - name: Checkout candidate acquisition checks
-        if: inputs.planned-release-version != ''
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ job.workflow_sha }}
-          path: .candidate-workflow
-          persist-credentials: false
+      # The runner reads the local setup action again for its cache post step, even after a failure.
+      - name: Restore CI workflow implementation
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath "$env:RUNNER_TEMP/ci-workflow") {
+            Move-Item -LiteralPath "$env:RUNNER_TEMP/ci-workflow" -Destination ./.ci-workflow
+          }
 
       - name: Acquire and load exact candidate in fresh Windows PowerShell
         if: inputs.planned-release-version != ''
         shell: powershell
-        run: '& ./.candidate-workflow/Tools/Test-CandidateAcquisition.ps1 -ArtifactPath ./Release'
+        run: '& ./.ci-workflow/Tools/Test-CandidateAcquisition.ps1 -ArtifactPath ./Release'
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
@@ -315,7 +336,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source-commit }}
-      - uses: AtlassianPS/AtlassianPS.Standards/.github/actions/setup-powershell@7efc986344a4e8c4ffb108d5e3b69f45ef3857c4 # v0.5.0
+
+      - name: Checkout CI workflow implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .ci-workflow
+          persist-credentials: false
+
+      - uses: ./.ci-workflow/.github/actions/setup-powershell
+
+      # Repository tests scan the whole workspace.
+      - name: Move CI workflow implementation out of the workspace
+        shell: pwsh
+        run: Move-Item -LiteralPath ./.ci-workflow -Destination "$env:RUNNER_TEMP/ci-workflow"
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -340,19 +375,19 @@ jobs:
             Invoke-Build -Task Test
           }
 
-      - name: Checkout candidate acquisition checks
-        if: inputs.planned-release-version != ''
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ job.workflow_sha }}
-          path: .candidate-workflow
-          persist-credentials: false
+      # The runner reads the local setup action again for its cache post step, even after a failure.
+      - name: Restore CI workflow implementation
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath "$env:RUNNER_TEMP/ci-workflow") {
+            Move-Item -LiteralPath "$env:RUNNER_TEMP/ci-workflow" -Destination ./.ci-workflow
+          }
 
       - name: Acquire and load exact candidate in fresh PowerShell 7
         if: inputs.planned-release-version != ''
         shell: pwsh
-        run: '& ./.candidate-workflow/Tools/Test-CandidateAcquisition.ps1 -ArtifactPath ./Release'
+        run: '& ./.ci-workflow/Tools/Test-CandidateAcquisition.ps1 -ArtifactPath ./Release'
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
@@ -389,7 +424,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source-commit }}
-      - uses: AtlassianPS/AtlassianPS.Standards/.github/actions/setup-powershell@7efc986344a4e8c4ffb108d5e3b69f45ef3857c4 # v0.5.0
+
+      - name: Checkout CI workflow implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .ci-workflow
+          persist-credentials: false
+
+      - uses: ./.ci-workflow/.github/actions/setup-powershell
+
+      # Repository tests scan the whole workspace.
+      - name: Move CI workflow implementation out of the workspace
+        shell: pwsh
+        run: Move-Item -LiteralPath ./.ci-workflow -Destination "$env:RUNNER_TEMP/ci-workflow"
 
       - name: Download final candidate for smoke tests
         if: inputs.planned-release-version != ''
@@ -407,6 +456,15 @@ jobs:
       - run: Invoke-Build -Task TestIntegration -Tag 'Smoke' -PesterVerbosity Detailed
         if: inputs.planned-release-version == ''
         shell: pwsh
+
+      # The runner reads the local setup action again for its cache post step, even after a failure.
+      - name: Restore CI workflow implementation
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath "$env:RUNNER_TEMP/ci-workflow") {
+            Move-Item -LiteralPath "$env:RUNNER_TEMP/ci-workflow" -Destination ./.ci-workflow
+          }
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
