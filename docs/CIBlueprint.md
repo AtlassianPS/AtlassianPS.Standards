@@ -11,6 +11,7 @@ The reusable `.github/workflows/module_ci.yml` workflow owns the common PowerShe
 
 Module repositories keep a small `.github/workflows/ci.yml` caller.
 The caller owns triggers, permissions, concurrency, the immutable Standards workflow pin, and the `CI Result` compatibility job required by branch protection.
+Each job that runs a Standards action checks out Standards at `job.workflow_sha` and runs its composite actions from there, so that pin also selects the actions.
 
 ## Caller
 

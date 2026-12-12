@@ -127,7 +127,22 @@ jobs:
         if: inputs.build-profile == 'jiraps'
         uses: rhysd/actionlint@914e7df21a07ef503a81201c76d2b11c789d3fca # v1.7.12
 
-      - uses: AtlassianPS/AtlassianPS.Standards/.github/actions/setup-powershell@7efc986344a4e8c4ffb108d5e3b69f45ef3857c4 # v0.5.0
+      # Only the action folders: repository lint and tests scan every PowerShell and Markdown file in the workspace.
+      # The test jobs reuse this step through the anchor.
+      - &checkout-standards-actions
+        name: Checkout Standards actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .ci-workflow
+          sparse-checkout: |
+            .github/actions/setup-powershell/
+            .github/actions/build-release-notes/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - uses: ./.ci-workflow/.github/actions/setup-powershell
 
       - name: Checkout candidate implementation
         if: inputs.planned-release-version != ''
@@ -196,7 +211,7 @@ jobs:
 
       - name: Build release notes
         if: steps.release.outputs.tag != ''
-        uses: AtlassianPS/AtlassianPS.Standards/.github/actions/build-release-notes@7efc986344a4e8c4ffb108d5e3b69f45ef3857c4 # v0.5.0
+        uses: ./.ci-workflow/.github/actions/build-release-notes
         with:
           release-version: ${{ steps.release.outputs.tag }}
           module-path: ${{ inputs.module-manifest-path }}
@@ -252,7 +267,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source-commit }}
-      - uses: AtlassianPS/AtlassianPS.Standards/.github/actions/setup-powershell@7efc986344a4e8c4ffb108d5e3b69f45ef3857c4 # v0.5.0
+      - *checkout-standards-actions
+      - uses: ./.ci-workflow/.github/actions/setup-powershell
         with:
           ps-version: "5"
           skip-setup: "true"
@@ -315,7 +331,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source-commit }}
-      - uses: AtlassianPS/AtlassianPS.Standards/.github/actions/setup-powershell@7efc986344a4e8c4ffb108d5e3b69f45ef3857c4 # v0.5.0
+      - *checkout-standards-actions
+      - uses: ./.ci-workflow/.github/actions/setup-powershell
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -389,7 +406,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source-commit }}
-      - uses: AtlassianPS/AtlassianPS.Standards/.github/actions/setup-powershell@7efc986344a4e8c4ffb108d5e3b69f45ef3857c4 # v0.5.0
+      - *checkout-standards-actions
+      - uses: ./.ci-workflow/.github/actions/setup-powershell
 
       - name: Download final candidate for smoke tests
         if: inputs.planned-release-version != ''
