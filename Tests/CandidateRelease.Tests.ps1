@@ -388,30 +388,16 @@ Describe 'Prerelease branch source' {
         $workflow | Should -Match 'RELEASE_COMMIT: \$\{\{ github.event.workflow_run.head_sha \|\| needs.prepare.outputs.source-commit \}\}'
     }
 
-    It 'keeps the CI workflow implementation out of the workspace while repository lint and tests scan it' {
+    It 'keeps the candidate implementation out of the workspace that repository lint and tests scan' {
         $ci = Get-Content (Join-Path $root '.github/workflows/module_ci.yml') -Raw
-        $jobs = [Regex]::Matches($ci, '(?ms)^  (?<name>build|test_windows_ps5|test_pwsh|smoke_tests):.*?(?=^  \w+:|\z)')
+        $build = [Regex]::Match($ci, '(?ms)^  build:.*?^  test_windows_ps5:').Value
+        $ps5 = [Regex]::Match($ci, '(?ms)^  test_windows_ps5:.*?^  test_pwsh:').Value
+        $pwsh = [Regex]::Match($ci, '(?ms)^  test_pwsh:.*?^  smoke_tests:').Value
 
-        $jobs.Count | Should -Be 4
-        foreach ($job in $jobs) {
-            $name = $job.Groups['name'].Value
-            $steps = $job.Value
-            $moveOut = $steps.IndexOf('Move-Item -LiteralPath ./.ci-workflow -Destination "$env:RUNNER_TEMP/ci-workflow"')
-            $restore = [Regex]::Match($steps, '(?ms)- name: Restore CI workflow implementation\r?\n\s+if: always\(\)\r?\n.*?Move-Item -LiteralPath "\$env:RUNNER_TEMP/ci-workflow" -Destination \./\.ci-workflow\r?$')
-            $scans = [Regex]::Matches($steps, 'Invoke-Build -Task (?:Lint|Clean, TestPublish|Test|TestIntegration)\b')
-
-            $steps | Should -Match 'repository: \$\{\{ job\.workflow_repository \}\}\s+ref: \$\{\{ job\.workflow_sha \}\}\s+path: \.ci-workflow' -Because $name
-            $moveOut | Should -BeGreaterThan -1 -Because $name
-            $restore.Success | Should -BeTrue -Because $name
-            $scans.Count | Should -BeGreaterThan 0 -Because $name
-            foreach ($scan in $scans) {
-                $scan.Index | Should -BeGreaterThan $moveOut -Because $name
-                $scan.Index | Should -BeLessThan $restore.Index -Because $name
-            }
-            foreach ($use in [Regex]::Matches($steps, '\./\.ci-workflow/')) {
-                ($use.Index -lt $moveOut -or $use.Index -gt $restore.Index) | Should -BeTrue -Because "$name uses the implementation only while it is in the workspace"
-            }
-        }
+        $build | Should -Match '(?ms)Move-Item -LiteralPath \./\.candidate-workflow -Destination "\$env:RUNNER_TEMP/candidate-workflow".*?- name: Build module'
+        $build | Should -Match '\. "\$env:RUNNER_TEMP/candidate-workflow/AtlassianPS\.Standards/Public/Test-ModulePackage\.ps1"'
+        $ps5 | Should -Match '(?ms)Invoke-Build -Task Test.*?path: \.candidate-workflow'
+        $pwsh | Should -Match '(?ms)Invoke-Build -Task Test.*?path: \.candidate-workflow'
     }
 
     It 'gives every test job the candidate changelog that the stamped manifest version comes from' {

@@ -34,6 +34,27 @@ Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
         }
     }
 
+    It 'checks out only Standards action folders that repository lint and tests do not scan' {
+        $content = Get-Content -LiteralPath (Join-Path -Path $script:projectRoot -ChildPath '.github/workflows/module_ci.yml') -Raw
+        $checkouts = [Regex]::Matches($content, '(?ms)path: \.ci-workflow\r?\n\s+sparse-checkout: (?<folders>.*?)\r?\n\s+sparse-checkout-cone-mode: false')
+        $folders = @(
+            $checkouts |
+                ForEach-Object { $_.Groups['folders'].Value -split '\s+' } |
+                Where-Object { $_ -and $_ -ne '|' } |
+                Sort-Object -Unique
+        )
+
+        $checkouts.Count | Should -Be ([Regex]::Matches($content, 'path: \.ci-workflow').Count)
+        $folders.Count | Should -BeGreaterThan 0
+        foreach ($folder in $folders) {
+            $folderPath = Join-Path -Path $script:projectRoot -ChildPath $folder
+
+            Test-Path -LiteralPath (Join-Path -Path $folderPath -ChildPath 'action.yml') | Should -BeTrue -Because $folder
+            Get-ChildItem -LiteralPath $folderPath -Recurse -File -Force -Include '*.ps1', '*.psm1', '*.psd1', '*.md' |
+                Should -BeNullOrEmpty -Because "$folder lands in the caller's workspace"
+        }
+    }
+
     It 'plan-merged-release computes the next tag and generated fragment for a merged PR' {
         function gh {
             $arguments = [String[]]$args
