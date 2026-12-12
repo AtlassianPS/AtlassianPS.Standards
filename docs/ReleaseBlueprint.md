@@ -320,8 +320,8 @@ The caller and the reusable workflow's preparation job both need `issues: read` 
 exposes pull request labels through the issues labels API.
 
 The reusable workflows check out their own implementation at `job.workflow_sha` in preparation and in
-every CI job, so their composite actions and scripts come from the same immutable Standards commit as
-the workflow. The publisher does not check out either repository.
+every CI job that runs a Standards action, so their composite actions and scripts come from the same
+immutable Standards commit as the workflow. The publisher does not check out either repository.
 
 Pin all Standards and third-party Actions references to 40-character commit SHAs. Downstream repositories
 must pin all Standards actions used by one workflow to the same released Standards commit.

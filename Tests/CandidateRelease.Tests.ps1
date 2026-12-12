@@ -397,9 +397,10 @@ Describe 'Prerelease branch source' {
             $name = $job.Groups['name'].Value
             $steps = $job.Value
             $moveOut = $steps.IndexOf('Move-Item -LiteralPath ./.ci-workflow -Destination "$env:RUNNER_TEMP/ci-workflow"')
-            $restore = [Regex]::Match($steps, '- name: Restore CI workflow implementation\s+if: always\(\)')
+            $restore = [Regex]::Match($steps, '(?s)- name: Restore CI workflow implementation\s+if: always\(\).*?Move-Item -LiteralPath "\$env:RUNNER_TEMP/ci-workflow" -Destination \./\.ci-workflow')
             $scans = [Regex]::Matches($steps, 'Invoke-Build -Task (?:Lint|Clean, TestPublish|Test|TestIntegration)\b')
 
+            $steps | Should -Match 'repository: \$\{\{ job\.workflow_repository \}\}\s+ref: \$\{\{ job\.workflow_sha \}\}\s+path: \.ci-workflow' -Because $name
             $moveOut | Should -BeGreaterThan -1 -Because $name
             $restore.Success | Should -BeTrue -Because $name
             $scans.Count | Should -BeGreaterThan 0 -Because $name
