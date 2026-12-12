@@ -44,7 +44,7 @@ Describe 'Website notification' -Tag 'Unit' {
         foreach ($workflow in Get-ChildItem -LiteralPath $workflowRoot -Filter '*.yml') {
             $content = Get-Content -LiteralPath $workflow.FullName -Raw
 
-            $content | Should -Not -Match 'HOMEPAGE_PAT|repository-dispatch|inputs\.notify-homepage' -Because $workflow.Name
+            $content | Should -Not -Match 'HOMEPAGE_PAT|AtlassianPS\.github\.io|inputs\.notify-homepage' -Because $workflow.Name
         }
     }
 
