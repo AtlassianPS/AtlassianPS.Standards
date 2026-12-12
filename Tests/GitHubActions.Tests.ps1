@@ -434,7 +434,6 @@ Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
         # complete prepare/publish process and evaluates the caller's event context.
         $caller | Should -Match 'uses: \./\.github/workflows/module_release\.yml'
         $caller | Should -Match 'module-name: AtlassianPS\.Standards'
-        $caller | Should -Match 'notify-homepage: false'
         $caller | Should -Match 'secrets: inherit'
         $caller | Should -Match '(?ms)permissions:\s+actions: read\s+contents: read\s+issues: read\s+pull-requests: read'
         $caller | Should -Not -Match 'Prepare release metadata|Publish-Module|create-github-app-token'
@@ -486,7 +485,7 @@ Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
         $ciWorkflow | Should -Match 'path: \./Release/'
         $ciWorkflow | Should -Not -Match 'nupkg|gallery_package_path'
         $ciWorkflow | Should -Not -Match 'release-manifest\.json|packageSha256|galleryPackageSha256|releaseNotesSha256'
-        $ciWorkflow | Should -Not -Match 'PSGALLERY_API_KEY|HOMEPAGE_PAT|ATLASSIANPS_RELEASE_APP_PRIVATE_KEY'
+        $ciWorkflow | Should -Not -Match 'PSGALLERY_API_KEY|ATLASSIANPS_RELEASE_APP_PRIVATE_KEY'
         $ciCaller | Should -Match 'PIPELINE_RESULT.*success'
 
         # Promotion downloads the immutable artifact from the exact triggering run and executes
@@ -512,7 +511,9 @@ Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
         $publishWorkflow | Should -Match '\$PSNativeCommandUseErrorActionPreference = \$true'
         $publishWorkflow | Should -Match 'token: \$\{\{ steps\.release_app\.outputs\.token \}\}'
         $publishWorkflow | Should -Not -Match 'GITHUB_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}'
-        $publishWorkflow | Should -Match '(?ms)if: inputs\.notify-homepage && github\.event_name != ''workflow_dispatch''\s+uses: peter-evans/repository-dispatch@'
+        # The website deploys released modules on its own. The ignored input stays for one release so callers that still pass it keep validating.
+        $workflow | Should -Match '(?m)^      notify-homepage:\r?\n.*\r?\n        required: false\r?\n        default: false\r?\n        type: boolean'
+        $workflow | Should -Not -Match 'HOMEPAGE_PAT|repository-dispatch|inputs\.notify-homepage'
         $publishWorkflow | Should -Not -Match 'actions/checkout|setup-powershell|Invoke-Build|Compress-Archive|uses: \./\.release-workflow/'
         $workflow | Should -Not -Match 'recovery_tag|RECOVERY_TAG|No successful CI run was found for recovery commit'
 

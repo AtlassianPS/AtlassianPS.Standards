@@ -24,7 +24,6 @@ implement the contract; this document does not duplicate their YAML.
 - Promotion downloads the immutable candidate from the exact successful CI run.
 - Promotion never rebuilds the module or runs repository scripts.
 - The tag, PSGallery package, and GitHub release use the same full version.
-- Only stable releases notify the website.
 - Annotated `v*` tags are immutable.
 - Publishing credentials never enter pull-request validation or candidate CI.
 
@@ -118,8 +117,8 @@ Do not push a major release metadata commit, create or push its tag, or publish 
 8. After CI succeeds, the publishing job downloads GitHub's immutable `Release` artifact from that
    exact run. The official download action verifies the artifact digest.
 9. Without checking out the repository, the publisher creates the annotated tag, passes the candidate
-   module directory to `Publish-Module`, creates the GitHub release from the candidate notes and archive,
-   and notifies the website.
+   module directory to `Publish-Module`, and creates the GitHub release from the candidate notes and
+   archive.
 
 Shared CI and release jobs use explicit timeouts so a hung command cannot consume GitHub's six-hour
 default. Candidate and test-result artifacts are retained for 14 days, which leaves time for release
@@ -158,8 +157,7 @@ Tag creation and PSGallery detection should remain idempotent so such reruns are
 
 For a lasting failure, fix the problem through a reviewed pull request and release the next version. Do
 not delete, move, or recreate an existing tag, and never republish an immutable PSGallery version. If
-PSGallery succeeded but a later step failed, a maintainer may repair the GitHub release or website entry
-manually.
+PSGallery succeeded but a later step failed, a maintainer may repair the GitHub release manually.
 
 There is no historical `recovery_tag` workflow or durable release state machine. The small maintainer
 team accepts an unpublished version gap in exchange for a simpler pipeline.
@@ -224,7 +222,6 @@ Required organization or repository secrets:
 ```text
 ATLASSIANPS_RELEASE_APP_PRIVATE_KEY
 PSGALLERY_API_KEY
-HOMEPAGE_PAT
 ```
 
 Configure a `release` environment restricted to the literal `master` branch, with no mandatory
@@ -269,7 +266,7 @@ Keep module-domain behavior in these build tasks:
 
 The shared Standards `module_release.yml` reusable workflow owns the complete prepare and publish
 orchestration, including its event conditions. A module repository keeps only the trigger, immutable
-Standards workflow pin, module name, and whether publication should notify the website.
+Standards workflow pin, and module name.
 
 ```yaml
 name: Continuous Release
@@ -336,7 +333,7 @@ For each module repository:
 2. Add the required labels and `Release Intent` check.
 3. Add candidate creation to CI and make `CI Result` require it.
 4. Add the thin continuous-release caller pinned to the released Standards commit.
-5. Configure the release environment, App access, PSGallery key, and website token.
+5. Configure the release environment, App access, and PSGallery key.
 6. Apply the branch, tag, review, bypass, environment and Actions pinning policy above.
 7. Remove older tag-triggered or rebuild-on-publish workflows.
 8. Run a shadow candidate build before enabling publication.

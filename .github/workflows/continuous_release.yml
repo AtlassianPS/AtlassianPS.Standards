@@ -42,7 +42,6 @@ jobs:
     uses: ./.github/workflows/module_release.yml
     with:
       module-name: AtlassianPS.Standards
-      notify-homepage: false
       release-impact: ${{ inputs.release_impact }}
       release-channel: ${{ inputs.release_channel || 'stable' }}
       prerelease-branch: ${{ inputs.prerelease_branch }}

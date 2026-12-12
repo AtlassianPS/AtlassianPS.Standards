@@ -8,9 +8,9 @@ on:
         required: true
         type: string
       notify-homepage:
-        description: Notify AtlassianPS.github.io after publication.
+        description: Deprecated and ignored; the website deploys released modules on its own. Will be removed.
         required: false
-        default: true
+        default: false
         type: boolean
       release-impact:
         description: Optional impact selected by a manual release dispatch.
@@ -51,8 +51,6 @@ on:
         required: true
       PSGALLERY_API_KEY:
         required: true
-      HOMEPAGE_PAT:
-        required: false
       ATLASSIAN_CLOUD_PAT:
         required: false
 
@@ -363,16 +361,6 @@ jobs:
             ${{ github.event_name == 'workflow_dispatch' && inputs.release-channel != 'stable' && './Release/candidate-ledger.json' || '' }}
           fail_on_unmatched_files: true
           prerelease: ${{ inputs.release-channel != 'stable' && github.event_name == 'workflow_dispatch' }}
-
-      - name: Notify homepage to update submodule
-        if: inputs.notify-homepage && github.event_name != 'workflow_dispatch'
-        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
-        with:
-          token: ${{ secrets.HOMEPAGE_PAT }}
-          repository: AtlassianPS/AtlassianPS.github.io
-          event-type: module-release
-          client-payload: >-
-            {"module":"${{ inputs.module-name }}","version":"${{ steps.prepared_release.outputs.release_tag }}"}
 
   verify_gallery:
     name: Verify candidate Gallery acquisition (${{ matrix.shell }})
