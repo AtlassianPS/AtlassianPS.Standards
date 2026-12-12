@@ -17,7 +17,7 @@ Describe 'Standards actions in module CI' -Tag 'Unit' {
 
     It 'checks out only Standards action folders that repository lint and tests do not scan' {
         $content = Get-Content -LiteralPath (Join-Path -Path $script:projectRoot -ChildPath '.github/workflows/module_ci.yml') -Raw
-        $checkout = [Regex]::Match($content, '(?ms)path: \.ci-workflow\r?\n\s+sparse-checkout: \|\r?\n(?<folders>.*?)\r?\n\s+sparse-checkout-cone-mode: false')
+        $checkout = [Regex]::Match($content, '(?ms)repository: \$\{\{ job\.workflow_repository \}\}\r?\n\s+ref: \$\{\{ job\.workflow_sha \}\}\r?\n\s+path: \.ci-workflow\r?\n\s+sparse-checkout: \|\r?\n(?<folders>.*?)\r?\n\s+sparse-checkout-cone-mode: false')
         $folders = @($checkout.Groups['folders'].Value -split '\r?\n' | ForEach-Object { $_.Trim() })
 
         [Regex]::Matches($content, 'path: \.ci-workflow').Count | Should -Be 1 -Because 'the jobs share one checkout step'
