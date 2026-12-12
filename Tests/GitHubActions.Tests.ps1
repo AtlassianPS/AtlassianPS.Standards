@@ -33,6 +33,29 @@ Describe 'Standards actions in module CI' -Tag 'Unit' {
     }
 }
 
+Describe 'Website notification' -Tag 'Unit' {
+    BeforeAll {
+        . "$PSScriptRoot/Helpers/TestTools.ps1"
+        $script:projectRoot = Resolve-ProjectRoot
+    }
+
+    It 'leaves website updates to the website' {
+        $workflowRoot = Join-Path -Path $script:projectRoot -ChildPath '.github/workflows'
+        foreach ($workflow in Get-ChildItem -LiteralPath $workflowRoot -Filter '*.yml') {
+            $content = Get-Content -LiteralPath $workflow.FullName -Raw
+
+            $content | Should -Not -Match 'HOMEPAGE_PAT|AtlassianPS\.github\.io|inputs\.notify-homepage' -Because $workflow.Name
+        }
+    }
+
+    It 'still accepts the ignored notify-homepage input' {
+        # Callers that still pass the input keep validating until a later release removes it.
+        $content = Get-Content -LiteralPath (Join-Path -Path $script:projectRoot -ChildPath '.github/workflows/module_release.yml') -Raw
+
+        $content | Should -Match '(?m)^      notify-homepage:\r?\n.*\r?\n        required: false\r?\n        default: false\r?\n        type: boolean'
+    }
+}
+
 Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
     BeforeAll {
         . "$PSScriptRoot/Helpers/TestTools.ps1"
@@ -434,7 +457,6 @@ Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
         # complete prepare/publish process and evaluates the caller's event context.
         $caller | Should -Match 'uses: \./\.github/workflows/module_release\.yml'
         $caller | Should -Match 'module-name: AtlassianPS\.Standards'
-        $caller | Should -Match 'notify-homepage: false'
         $caller | Should -Match 'secrets: inherit'
         $caller | Should -Match '(?ms)permissions:\s+actions: read\s+contents: read\s+issues: read\s+pull-requests: read'
         $caller | Should -Not -Match 'Prepare release metadata|Publish-Module|create-github-app-token'
@@ -486,7 +508,7 @@ Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
         $ciWorkflow | Should -Match 'path: \./Release/'
         $ciWorkflow | Should -Not -Match 'nupkg|gallery_package_path'
         $ciWorkflow | Should -Not -Match 'release-manifest\.json|packageSha256|galleryPackageSha256|releaseNotesSha256'
-        $ciWorkflow | Should -Not -Match 'PSGALLERY_API_KEY|HOMEPAGE_PAT|ATLASSIANPS_RELEASE_APP_PRIVATE_KEY'
+        $ciWorkflow | Should -Not -Match 'PSGALLERY_API_KEY|ATLASSIANPS_RELEASE_APP_PRIVATE_KEY'
         $ciCaller | Should -Match 'PIPELINE_RESULT.*success'
 
         # Promotion downloads the immutable artifact from the exact triggering run and executes
@@ -512,7 +534,6 @@ Describe 'GitHub Actions' -Tag 'Lint', 'Unit' {
         $publishWorkflow | Should -Match '\$PSNativeCommandUseErrorActionPreference = \$true'
         $publishWorkflow | Should -Match 'token: \$\{\{ steps\.release_app\.outputs\.token \}\}'
         $publishWorkflow | Should -Not -Match 'GITHUB_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}'
-        $publishWorkflow | Should -Match '(?ms)if: inputs\.notify-homepage && github\.event_name != ''workflow_dispatch''\s+uses: peter-evans/repository-dispatch@'
         $publishWorkflow | Should -Not -Match 'actions/checkout|setup-powershell|Invoke-Build|Compress-Archive|uses: \./\.release-workflow/'
         $workflow | Should -Not -Match 'recovery_tag|RECOVERY_TAG|No successful CI run was found for recovery commit'
 
