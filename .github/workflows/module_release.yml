@@ -7,11 +7,6 @@ on:
         description: PowerShell module and repository name.
         required: true
         type: string
-      notify-homepage:
-        description: Deprecated and ignored; the website deploys released modules on its own. Will be removed.
-        required: false
-        default: false
-        type: boolean
       release-impact:
         description: Optional impact selected by a manual release dispatch.
         required: false
