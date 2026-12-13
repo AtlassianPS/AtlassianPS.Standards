@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v1.0.0 - 2026-12-13
+
+### Removed
+
+- Remove `Update-AtlassianPSDependencyReference`; Renovate keeps the pins in `Tools/build.requirements.psd1` and module manifests current.
+
 ## v0.5.0 - 2026-11-21
 
 ### Added
