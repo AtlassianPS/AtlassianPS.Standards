@@ -265,8 +265,8 @@ Keep module-domain behavior in these build tasks:
 - `VerifyReleaseArtifact` validates the module version, release notes, and archive contents.
 
 The shared Standards `module_release.yml` reusable workflow owns the complete prepare and publish
-orchestration, including its event conditions. A module repository keeps only the trigger, immutable
-Standards workflow pin, and module name.
+orchestration, including its event conditions. A module repository keeps only the trigger, permissions,
+immutable Standards workflow pin, and module-specific inputs.
 
 ```yaml
 name: Continuous Release
