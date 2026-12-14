@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v2.0.0 - 2026-12-14
+
+### Removed
+
+- Remove the website notification from `module_release.yml`; callers must drop any `notify-homepage` input and any explicit `HOMEPAGE_PAT` secret mapping.
+
 ## v1.0.0 - 2026-12-13
 
 ### Removed
