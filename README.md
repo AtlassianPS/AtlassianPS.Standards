@@ -67,7 +67,7 @@ Invoke-Build -Task Lint, Build, Test
 Label-based CD runs after release-labelled pull requests merge to `master`.
 It computes the next semantic version from reviewed `release:*` intent, prepares `CHANGELOG.md`, stamps the source manifest version, and pushes one release-metadata commit with a short-lived GitHub App token.
 Secretless CI stamps and packages the `Release` artifact before the platform tests consume it. The publishing job downloads that immutable artifact from the exact successful CI run and publishes its module directory with `Publish-Module`, without checking out or rebuilding repository code.
-Release workflows read the organization variable `ATLASSIANPS_RELEASE_APP_CLIENT_ID` and the organization secrets `ATLASSIANPS_RELEASE_APP_PRIVATE_KEY`, `PSGALLERY_API_KEY`, and `HOMEPAGE_PAT`.
+Release workflows read the organization variable `ATLASSIANPS_RELEASE_APP_CLIENT_ID` and the organization secrets `ATLASSIANPS_RELEASE_APP_PRIVATE_KEY` and `PSGALLERY_API_KEY`.
 
 A manual dispatch of `Continuous Release` from `master` can also publish an `alpha` or `beta` candidate.
 Set `prerelease_branch` to package another branch; builds, tests, and the release tag use one resolved commit.
@@ -77,7 +77,7 @@ The continuous release workflow will:
 
 1. Build, test, stamp, package, and validate the release candidate without publishing credentials.
 2. Create an immutable annotated tag and publish the candidate module to PowerShell Gallery.
-3. Create a GitHub release with the candidate archive and notify the project website.
+3. Create a GitHub release with the candidate archive.
 
 The source manifest may start a development cycle on a major/minor maintenance baseline, but release-preparation commits stamp the exact `vX.Y.Z` release version before tagging.
 Publish derives PSGallery release notes from the matching changelog version section and fails if that section is missing or empty.
